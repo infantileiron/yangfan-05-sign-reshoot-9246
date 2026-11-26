@@ -9,6 +9,9 @@ FEATURES = (
     ("margin", "最小边距", 50, "退半步纳入完整牌面四边后重拍"),
 )
 
+ERROR_KEYS = tuple(key for key, _, _, _ in FEATURES)
+LIMITS = {key: high for key, _, high, _ in FEATURES}
+
 FIT = "建树历史"
 TUNE = "定剪枝历史"
 AUDIT = "复盘历史"

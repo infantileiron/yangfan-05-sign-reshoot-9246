@@ -7,12 +7,20 @@ from .features import AUDIT, FIT, QUEUE, TUNE
 STATIONS = ("东遮廊", "南桥楼梯", "纸灯广场", "二号检票列", "小舞台", "绸檐入口", "铜灯引桥", "旧瓷市集")
 CUTS = (0.42, 26, 47, 3.3)
 
+# Down-scaled photos differ by phone; each camera's readings carry its own error.
+CAMERAS = (
+    ("OLD-A1", "旧手机 A1", {"contrast": 0.05, "glare": 3.0, "sharpness": 3.0, "margin": 1.0}),
+    ("MID-C3", "备用机 C3", {"contrast": 0.03, "glare": 2.0, "sharpness": 2.0, "margin": 0.7}),
+    ("NEW-B2", "新手机 B2", {"contrast": 0.02, "glare": 1.0, "sharpness": 1.0, "margin": 0.4}),
+)
 
-def make_row(identifier: str, station: str, stage: str, values: tuple, label: str | None = None) -> dict:
+
+def make_row(identifier: str, station: str, camera: str, stage: str, values: tuple, label: str | None = None) -> dict:
     contrast, glare, sharpness, margin = values
     return {
         "sample_id": identifier,
         "station": station,
+        "camera": camera,
         "stage": stage,
         "contrast": contrast,
         "glare": glare,
@@ -24,6 +32,8 @@ def make_row(identifier: str, station: str, stage: str, values: tuple, label: st
 
 def demo_rows() -> list[dict]:
     rng = Random(2026112505)
+    phone = Random(2026112506)
+    codes = [code for code, _, _ in CAMERAS]
     rows = []
     for stage, prefix, count in ((FIT, "H", 96), (TUNE, "V", 32), (AUDIT, "A", 32)):
         for number in range(1, count + 1):
@@ -39,22 +49,26 @@ def demo_rows() -> list[dict]:
                 or (margin < cutoff_margin + rng.uniform(-0.5, 0.5) and contrast < 0.65)
             )
             rows.append(make_row(
-                f"HP-{prefix}-{number:03}", rng.choice(STATIONS), stage,
+                f"HP-{prefix}-{number:03}", rng.choice(STATIONS), phone.choice(codes), stage,
                 (contrast, glare, sharpness, margin), "补拍" if action else "可用",
             ))
 
     queue = (
-        (0.33, 67.0, 79.0, 12.0),
-        (0.82, 2.0, 93.0, 12.0),
-        (0.79, 8.4, 33.0, 10.1),
-        (0.83, 5.8, 88.2, 9.4),
-        (0.28, 29.1, 46.8, 2.3),
-        (0.71, 15.2, 81.0, 14.1),
-        (0.54, 13.0, 56.0, 1.6),
-        (0.46, 34.7, 68.9, 10.2),
+        ("东遮廊", "OLD-A1", (0.33, 67.0, 79.0, 12.0)),
+        ("南桥楼梯", "NEW-B2", (0.82, 2.0, 93.0, 12.0)),
+        ("纸灯广场", "MID-C3", (0.79, 8.4, 33.0, 10.1)),
+        ("二号检票列", "NEW-B2", (0.83, 5.8, 88.2, 9.4)),
+        ("小舞台", "OLD-A1", (0.28, 29.1, 46.8, 2.3)),
+        ("绸檐入口", "MID-C3", (0.71, 15.2, 81.0, 14.1)),
+        ("铜灯引桥", "MID-C3", (0.54, 13.0, 47.0, 1.6)),
+        ("旧瓷市集", "OLD-A1", (0.46, 34.7, 68.9, 10.2)),
     )
     rows.extend(
-        make_row(f"HP-Q-{i:02}", station, QUEUE, values)
-        for i, (station, values) in enumerate(zip(STATIONS, queue), 1)
+        make_row(f"HP-Q-{i:02}", station, camera, QUEUE, values)
+        for i, (station, camera, values) in enumerate(queue, 1)
     )
     return rows
+
+
+def demo_cameras() -> list[dict]:
+    return [{"code": code, "name": name, "tolerance": dict(tolerance)} for code, name, tolerance in CAMERAS]

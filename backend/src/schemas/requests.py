@@ -30,3 +30,16 @@ class ReviewRequest(Request):
     decision: Decision
     samples: Annotated[list[Annotated[str, StringConstraints(min_length=1, max_length=120)]], Field(max_length=500)]
     note: Annotated[str, StringConstraints(strip_whitespace=True, min_length=2, max_length=1000)]
+
+
+class CameraRequest(Request):
+    name: Name
+    tolerance: dict[str, float]
+
+
+class CalibrationRequest(Request):
+    run_id: Annotated[str, StringConstraints(min_length=36, max_length=36)]
+
+
+class RegistrationRequest(Request):
+    samples: Annotated[list[Annotated[str, StringConstraints(min_length=1, max_length=120)]], Field(min_length=1, max_length=500)]

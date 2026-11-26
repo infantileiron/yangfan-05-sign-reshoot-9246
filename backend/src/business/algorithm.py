@@ -5,6 +5,7 @@ from math import isfinite
 from .features import AUDIT, DISPOSITION, FIT, QUEUE, TUNE, partition, vector
 from .pruning import confirmed, fit_pruned, misrouting
 from .routing import field_steps
+from .tree import tree_snapshot
 
 
 def analyze(rows: list[dict], parameter: float) -> dict:
@@ -56,4 +57,5 @@ def analyze(rows: list[dict], parameter: float) -> dict:
             f"同一复盘组全部留用代价 {missed_only:g}，全部补拍代价 {reshoot_all:g}。",
             "占比用同叶的训练历史计数，派发依据模型中的代价加权结果。条件边界仅在显示时四舍五入。",
         ],
+        "tree": tree_snapshot(model, leaf_counts),
     }

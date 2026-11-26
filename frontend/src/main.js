@@ -2,9 +2,11 @@ import { identity } from './identity.js';
 import { empty } from './components/common/heading.js';
 import { roles } from './constants/enums.js';
 import { notice } from './hooks/forms.js';
+import { calibrationsPage } from './pages/calibrations.js';
 import { datasetsPage } from './pages/datasets.js';
 import { handoffPage } from './pages/handoff.js';
 import { loginPage } from './pages/login.js';
+import { registrationsPage } from './pages/registrations.js';
 import { resultsPage } from './pages/results.js';
 import { runsPage } from './pages/runs.js';
 import { route } from './router/routes.js';
@@ -15,7 +17,10 @@ import { escapeHtml as e } from './utils/format.js';
 
 const app = document.querySelector('#app');
 document.body.dataset.layout = identity.theme.layout;
-const pages = { datasets: datasetsPage, runs: runsPage, results: resultsPage, handoff: handoffPage };
+const pages = {
+  datasets: datasetsPage, runs: runsPage, results: resultsPage, handoff: handoffPage,
+  calibrations: calibrationsPage, registrations: registrationsPage,
+};
 let renderId = 0;
 let timer;
 

@@ -17,3 +17,14 @@ class Stage(str, Enum):
 class Decision(str, Enum):
     APPROVE = "approve"
     HOLD = "hold"
+
+
+class RegistrationStatus(str, Enum):
+    REGISTERED = "registered"
+    SUSPENDED = "suspended"
+
+
+class IntervalDecision(str, Enum):
+    USABLE = "可用"
+    RESHOOT = "补拍"
+    RETEST = "复测"

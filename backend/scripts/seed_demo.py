@@ -3,11 +3,12 @@ import json
 from sqlalchemy import func, select
 
 from migrations.bootstrap import migrate
-from src.business.demo import demo_rows
+from src.business.demo import demo_cameras, demo_rows
 from src.business.profile import PROFILE
 from src.config.settings import Session, engine
 from src.constants.workflow import Role
 from src.models.account import Account
+from src.models.camera import Camera
 from src.models.dataset import Dataset
 from src.services.datasets import save_in
 from src.utils.csv_data import parse_csv, render_csv
@@ -24,11 +25,15 @@ def seed():
             email = f"{role.value}@demo.local"
             if db.get(Account, email) is None:
                 db.add(Account(email=email, role=role.value, password_hash=hash_password(PASSWORD)))
+        for camera in demo_cameras():
+            if db.get(Camera, camera["code"]) is None:
+                db.add(Camera(**camera, updated_by="seed"))
         db.flush()
         item, created = save_in(db, PROFILE["seed_name"], rows, "seed", audit=False)
         return {
             "accounts": db.scalar(select(func.count()).select_from(Account)),
             "datasets": db.scalar(select(func.count()).select_from(Dataset)),
+            "cameras": db.scalar(select(func.count()).select_from(Camera)),
             "rows": len(item.rows), "checksum": item.checksum, "created": created,
         }
 
